@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CC Tracker — 23 Apr to 3 May</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #f0f4f8; min-height: 100vh; padding: 16px; color: #1a1a1a; }
+h1 { font-size: 20px; font-weight: 700; margin-bottom: 3px; }
+.subtitle { font-size: 13px; color: #666; margin-bottom: 16px; }
+.top-row { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+.top-row input[type=text] { flex: 1; min-width: 160px; padding: 8px 12px; border: 1.5px solid #ddd; border-radius: 8px; font-size: 14px; }
+.top-row input:focus { outline: none; border-color: #4f46e5; }
+.reset-btn { padding: 8px 16px; border-radius: 8px; border: 1.5px solid #ddd; background: #fff; font-size: 13px; cursor: pointer; color: #555; }
+.reset-btn:hover { background: #f3f4f6; }
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.stat { background: #fff; border-radius: 10px; padding: 12px 14px; border: 1px solid #e5e7eb; }
+.stat-label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+.stat-val { font-size: 20px; font-weight: 700; }
+.c-blue{color:#2563eb}.c-green{color:#059669}.c-amber{color:#d97706}.c-red{color:#dc2626}.c-purple{color:#7c3aed}
+.legend { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+.leg { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #444; }
+.leg-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+.days-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-bottom: 20px; }
+.day-card { background: #fff; border-radius: 10px; border: 2px solid #e5e7eb; padding: 10px 8px; text-align: center; transition: border-color 0.15s, background 0.15s; }
+.day-card.state-work  { border-color: #059669; background: #f0fdf4; }
+.day-card.state-off   { border-color: #94a3b8; background: #f8fafc; }
+.day-card.state-broke { border-color: #dc2626; background: #fff5f5; }
+.day-card.state-empty { border-color: #e5e7eb; background: #fff; }
+.day-name { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #888; }
+.day-date { font-size: 13px; font-weight: 700; color: #1a1a1a; margin-bottom: 8px; }
+.today-dot::after { content: " ●"; color: #4f46e5; font-size: 9px; }
+select.cc-sel { width: 100%; padding: 5px 3px; border-radius: 7px; border: 1.5px solid #ddd; font-size: 12px; font-weight: 600; background: #fff; color: #1a1a1a; cursor: pointer; }
+select.cc-sel:focus { outline: none; border-color: #4f46e5; }
+select.sel-off   { background: #f1f5f9; color: #64748b; border-color: #94a3b8; }
+select.sel-work  { background: #f0fdf4; color: #065f46; border-color: #059669; }
+select.sel-broke { background: #fff5f5; color: #991b1b; border-color: #dc2626; }
+.streak-pill { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+.pill-fire  { background: #fef3c7; color: #92400e; }
+.pill-start { background: #e0e7ff; color: #3730a3; }
+.pill-off   { background: #f1f5f9; color: #64748b; }
+.pill-broke { background: #fee2e2; color: #991b1b; }
+.rate-line { font-size: 12px; color: #666; margin-top: 4px; }
+.earn-line { font-size: 13px; font-weight: 700; margin-top: 2px; }
+.earn-green{color:#059669}.earn-gray{color:#aaa}.earn-red{color:#dc2626}
+.table-wrap { overflow-x: auto; background: #fff; border-radius: 10px; border: 1px solid #e5e7eb; margin-bottom: 16px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 600px; }
+th { background: #f8f9fa; padding: 10px 12px; text-align: left; font-weight: 700; color: #444; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
+td { padding: 8px 12px; border-bottom: 1px solid #f0f0f0; white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
+tr.row-off td   { opacity: 0.55; font-style: italic; }
+tr.row-broke td { background: #fff5f5; }
+.t-starter{color:#059669;font-weight:700}.t-good{color:#2563eb;font-weight:700}
+.t-great{color:#d97706;font-weight:700}.t-elite{color:#db2777;font-weight:700}
+.t-none{color:#aaa}.t-eff{font-weight:700}.t-earn{font-weight:700;color:#059669}
+.footer { font-size: 11px; color: #aaa; text-align: center; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<h1>CC Personal Tracker</h1>
+<p class="subtitle">23 Apr – 3 May 2025 &nbsp;|&nbsp; Select your CC count or mark Off Day for each date</p>
+
+<div class="top-row">
+  <input type="text" id="agentName" placeholder="Your name..." />
+  <button class="reset-btn" onclick="resetAll()">Reset all</button>
+</div>
+
+<div class="summary-grid">
+  <div class="stat"><div class="stat-label">Total CC</div><div class="stat-val c-blue" id="sumCC">0</div></div>
+  <div class="stat"><div class="stat-label">Total Unlocks</div><div class="stat-val c-green" id="sumEarn">RM0</div></div>
+  <div class="stat"><div class="stat-label">Best day</div><div class="stat-val c-amber" id="bestDay">—</div></div>
+  <div class="stat"><div class="stat-label">Streak</div><div class="stat-val c-green" id="streakStat">—</div></div>
+  <div class="stat"><div class="stat-label">Days left</div><div class="stat-val c-purple" id="daysLeft">—</div></div>
+</div>
+
+<div class="legend">
+  <div class="leg"><div class="leg-dot" style="background:#d1fae5;border:2px solid #059669"></div>Streak alive</div>
+  <div class="leg"><div class="leg-dot" style="background:#fee2e2;border:2px solid #dc2626"></div>Streak broken</div>
+  <div class="leg"><div class="leg-dot" style="background:#f1f5f9;border:2px solid #94a3b8"></div>Off day (streak safe)</div>
+  <div class="leg" style="color:#059669">■ Starter RM10</div>
+  <div class="leg" style="color:#2563eb">■ Good RM12</div>
+  <div class="leg" style="color:#d97706">■ Great RM15</div>
+  <div class="leg" style="color:#db2777">■ Elite RM20</div>
+</div>
+
+<div class="days-grid" id="daysGrid"></div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th><th>Status</th><th>CC</th><th>Daily tier</th>
+        <th>Streak day</th><th>Streak rate</th><th>Eff. rate</th><th>Unlocks (RM)</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+
+<p class="footer">Off days are skipped and do NOT break your streak. Only working days with 0 CC break the chain! Streak bonus starts from Day 2 (1 CC alone on Day 1 earns RM0).</p>
+
+<script>
+const DATES=[
+  {d:'23 Apr',day:'Wed'},{d:'24 Apr',day:'Thu'},{d:'25 Apr',day:'Fri'},
+  {d:'26 Apr',day:'Sat'},{d:'27 Apr',day:'Sun'},{d:'28 Apr',day:'Mon'},
+  {d:'29 Apr',day:'Tue'},{d:'30 Apr',day:'Wed'},{d:'1 May',day:'Thu'},
+  {d:'2 May',day:'Fri'},{d:'3 May',day:'Sat'},
+];
+
+const TODAY_IDX=(()=>{
+  const now=new Date(),m=now.getMonth(),dd=now.getDate();
+  const map={3:{23:0,24:1,25:2,26:3,27:4,28:5,29:6,30:7},4:{1:8,2:9,3:10}};
+  return map[m]&&map[m][dd]!==undefined?map[m][dd]:-1;
+})();
+
+let state=JSON.parse(localStorage.getItem('cc_state_v3')||'null')||new Array(11).fill('');
+function save(){localStorage.setItem('cc_state_v3',JSON.stringify(state));}
+
+function getDailyTier(cc){
+  if(cc>=5)return{rate:20,label:'Elite (5+ CC)',cls:'t-elite'};
+  if(cc===4)return{rate:15,label:'Great (4 CC)',cls:'t-great'};
+  if(cc===3)return{rate:12,label:'Good (3 CC)',cls:'t-good'};
+  if(cc===2)return{rate:10,label:'Starter (2 CC)',cls:'t-starter'};
+  return{rate:0,label:'Below starter',cls:'t-none'};
+}
+function getStreakRate(sd){
+  if(sd>=5)return 20; if(sd===4)return 15; if(sd===3)return 12; if(sd===2)return 10; return 0;
+}
+
+function calcAll(){
+  const results=[];
+  let streakDay=0;
+  for(let i=0;i<11;i++){
+    const s=state[i];
+    if(s===''||s===null){
+      results.push({status:'empty',cc:0,tier:null,sd:streakDay,sRate:0,effRate:0,earn:0});
+      continue;
+    }
+    if(s==='off'){
+      // Off day: streak day count is PRESERVED (not incremented, not reset)
+      results.push({status:'off',cc:0,tier:null,sd:streakDay,sRate:0,effRate:0,earn:0});
+      continue;
+    }
+    const cc=parseInt(s)||0;
+    if(cc===0){
+      streakDay=0;
+      results.push({status:'broke',cc:0,tier:getDailyTier(0),sd:0,sRate:0,effRate:0,earn:0});
+      continue;
+    }
+    streakDay++;
+    const tier=getDailyTier(cc);
+    const sRate=getStreakRate(streakDay);
+    const effRate=Math.max(tier.rate,sRate);
+    results.push({status:'work',cc,tier,sd:streakDay,sRate,effRate,earn:cc*effRate});
+  }
+  return results;
+}
+
+function buildOptions(val){
+  const opts=[
+    {v:'',label:'— select —'},
+    {v:'off',label:'☀ Off Day'},
+    {v:'0',label:'0 CC (worked, 0)'},
+    {v:'1',label:'1 CC'},
+    {v:'2',label:'2 CC'},
+    {v:'3',label:'3 CC'},
+    {v:'4',label:'4 CC'},
+    {v:'5',label:'5 CC'},
+    {v:'6',label:'6 CC'},
+    {v:'7',label:'7 CC'},
+  ];
+  return opts.map(o=>`<option value="${o.v}"${val===o.v?' selected':''}>${o.label}</option>`).join('');
+}
+
+function render(){
+  const results=calcAll();
+  const grid=document.getElementById('daysGrid');
+  grid.innerHTML='';
+
+  let totalCC=0,totalEarn=0,bestEarn=0,bestDate='—';
+  let currentStreak=0,anyBroke=false,daysLeft=0;
+
+  results.forEach((r,i)=>{
+    totalCC+=r.cc; totalEarn+=r.earn;
+    if(r.earn>bestEarn){bestEarn=r.earn;bestDate=DATES[i].d;}
+    if(r.status==='work')currentStreak=r.sd;
+    if(r.status==='broke')anyBroke=true;
+    if(state[i]===''&&(TODAY_IDX===-1||i>=TODAY_IDX))daysLeft++;
+
+    const isToday=i===TODAY_IDX;
+    let cardCls='day-card';
+    if(r.status==='work')cardCls+=' state-work';
+    else if(r.status==='off')cardCls+=' state-off';
+    else if(r.status==='broke')cardCls+=' state-broke';
+    else cardCls+=' state-empty';
+
+    let pill='';
+    if(r.status==='work'&&r.sd>=2)pill=`<div class="streak-pill pill-fire">🔥 Day ${r.sd}</div>`;
+    else if(r.status==='work'&&r.sd===1)pill=`<div class="streak-pill pill-start">Day 1</div>`;
+    else if(r.status==='off')pill=`<div class="streak-pill pill-off">Off day</div>`;
+    else if(r.status==='broke')pill=`<div class="streak-pill pill-broke">❌ Broken</div>`;
+
+    let earnHtml='';
+    if(r.earn>0)earnHtml=`<div class="earn-line earn-green">RM${r.earn}</div>`;
+    else if(r.status==='broke')earnHtml=`<div class="earn-line earn-red">RM0</div>`;
+    else if(r.status==='off')earnHtml=`<div class="earn-line earn-gray">Off</div>`;
+    else earnHtml=`<div class="earn-line earn-gray">—</div>`;
+
+    const selCls=r.status==='off'?'sel-off':r.status==='work'?'sel-work':r.status==='broke'?'sel-broke':'';
+
+    const card=document.createElement('div');
+    card.className=cardCls;
+    card.innerHTML=`
+      <div class="day-name">${DATES[i].day}</div>
+      <div class="day-date${isToday?' today-dot':''}">${DATES[i].d}</div>
+      <select class="cc-sel ${selCls}" data-idx="${i}">${buildOptions(state[i])}</select>
+      ${pill}
+      <div class="rate-line">${r.effRate>0?'RM'+r.effRate+'/CC':r.status==='off'?'':r.status==='empty'?'':'—'}</div>
+      ${earnHtml}
+    `;
+    grid.appendChild(card);
+  });
+
+  grid.querySelectorAll('select').forEach(sel=>{
+    sel.addEventListener('change',e=>{
+      state[+e.target.dataset.idx]=e.target.value;
+      save();render();
+    });
+  });
+
+  document.getElementById('sumCC').textContent=totalCC;
+  document.getElementById('sumEarn').textContent='RM'+totalEarn;
+  document.getElementById('bestDay').textContent=bestDate+(bestEarn>0?' RM'+bestEarn:'');
+  document.getElementById('daysLeft').textContent=daysLeft>0?daysLeft+' days':'All done!';
+
+  const ss=document.getElementById('streakStat');
+  if(anyBroke&&currentStreak===0){ss.textContent='Broken';ss.className='stat-val c-red';}
+  else if(anyBroke){ss.textContent=currentStreak+'d (rebuilt)';ss.className='stat-val c-amber';}
+  else if(currentStreak>0){ss.textContent=currentStreak+'d 🔥';ss.className='stat-val c-green';}
+  else{ss.textContent='—';ss.className='stat-val c-green';}
+
+  const tbody=document.getElementById('tableBody');
+  tbody.innerHTML='';
+  results.forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    if(r.status==='off')tr.className='row-off';
+    if(r.status==='broke')tr.className='row-broke';
+    let badge='—';
+    if(r.status==='work')badge=`<span style="color:#059669;font-weight:700">Working ✓</span>`;
+    if(r.status==='off')badge=`<span style="color:#64748b">☀ Off day</span>`;
+    if(r.status==='broke')badge=`<span style="color:#dc2626;font-weight:700">❌ 0 CC</span>`;
+    if(r.status==='empty')badge=`<span style="color:#aaa">Not filled</span>`;
+    const streakTd=r.status==='work'?'Day '+r.sd:r.status==='off'?'(kept: '+r.sd+')':r.status==='broke'?'❌ reset':'—';
+    tr.innerHTML=`
+      <td><b>${DATES[i].d}</b> <span style="color:#888;font-size:11px">${DATES[i].day}</span></td>
+      <td>${badge}</td>
+      <td>${r.cc>0?r.cc:r.status==='off'?'—':r.status==='broke'?'0':'—'}</td>
+      <td class="${r.tier?r.tier.cls:'t-none'}">${r.tier?r.tier.label:r.status==='off'?'Off day':'—'}</td>
+      <td>${streakTd}</td>
+      <td>${r.sRate>0?'RM'+r.sRate+'/CC':'—'}</td>
+      <td class="t-eff">${r.effRate>0?'RM'+r.effRate+'/CC':'—'}</td>
+      <td class="t-earn">${r.earn>0?'RM'+r.earn:r.status==='broke'?'RM0':'—'}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function resetAll(){
+  if(confirm('Reset all entries?')){state=new Array(11).fill('');save();render();}
+}
+render();
+</script>
+</body>
+</html>
